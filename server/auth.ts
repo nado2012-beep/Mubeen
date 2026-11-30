@@ -61,7 +61,9 @@ export const sessionMiddleware: MiddlewareHandler<AppEnv> = async (c, next) => {
        where s.token_hash = $1 and s.expires_at > now()`,
       [sha(token)],
     );
-    if (u) c.set("user", u);
+    // وضع العرض والتجربة: عند تفعيل MUBEEN_OPEN_ACCESS يحصل كل مستخدم مسجّل على كل الصلاحيات
+    // (دون تغيير الأدوار المخزنة؛ إزالة المتغير تعيد الصلاحيات كما كانت)
+    if (u) c.set("user", process.env.MUBEEN_OPEN_ACCESS === "1" ? { ...u, role: "admin" } : u);
   }
   await next();
 };

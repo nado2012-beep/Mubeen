@@ -106,7 +106,7 @@ export function registerLearner(app: Hono<AppEnv>) {
     const profile = await one(db, `select * from profiles where user_id = $1`, [u.id]);
     const consents = await db.query<{ kind: string; granted: boolean }>(
       `select distinct on (kind) kind, granted from consents where user_id = $1 order by kind, created_at desc`, [u.id]);
-    return c.json({ user: u, profile, consents: Object.fromEntries(consents.map((r) => [r.kind, r.granted])), ai: aiAvailable() });
+    return c.json({ user: u, profile, consents: Object.fromEntries(consents.map((r) => [r.kind, r.granted])), ai: aiAvailable(), openAccess: process.env.MUBEEN_OPEN_ACCESS === "1" });
   });
 
   app.post("/api/consents", async (c) => {

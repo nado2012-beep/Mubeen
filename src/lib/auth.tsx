@@ -7,6 +7,7 @@ export interface Me {
   profile?: { onboarded_at: string | null; recommended_track: string | null; daily_minutes: number | null } | null;
   consents?: Record<string, boolean>;
   ai: boolean;
+  openAccess?: boolean;
 }
 
 const Ctx = createContext<{ me: Me | null; refresh: () => Promise<void>; logout: () => Promise<void> }>({ me: null, refresh: async () => {}, logout: async () => {} });

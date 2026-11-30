@@ -203,6 +203,7 @@ export function RequireAuth({ children, allowUnboarded = false }: { children: Re
   const loc = useLocation();
   if (!me) return <Spinner />;
   if (!me.user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />;
-  if (!allowUnboarded && me.user.role === "learner" && !me.profile?.onboarded_at) return <Navigate to="/onboarding" replace />;
+  // في وضع العرض يكون الجميع مديرين، فنُبقي رحلة الانضمام لكل من لم يُكملها (لوحة الإدارة مستثناة بـ allowUnboarded)
+  if (!allowUnboarded && (me.user.role === "learner" || me.openAccess) && !me.profile?.onboarded_at) return <Navigate to="/onboarding" replace />;
   return <>{children}</>;
 }
