@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { Logo } from "../components/brand";
 import { Button, Container, ErrorBox, Field, Input } from "../components/ui";
 
 export default function Auth({ mode }: { mode: "login" | "register" }) {
-  const { refresh } = useAuth();
+  const { me, refresh } = useAuth();
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const next = sp.get("next") && sp.get("next")!.startsWith("/") ? sp.get("next")! : null;
@@ -14,6 +14,9 @@ export default function Auth({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+
+  // وضع العرض: لا حسابات، فصفحتا الدخول والتسجيل تحيلان مباشرة إلى المنصة
+  if (me?.openAccess) return <Navigate to={next ?? "/dashboard"} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

@@ -51,7 +51,7 @@ function UserMenu() {
               {i.label}
             </Link>
           ))}
-          <button
+          {!me.openAccess && <button
             role="menuitem"
             onClick={async () => {
               await logout();
@@ -61,7 +61,7 @@ function UserMenu() {
           >
             <LogOut className="size-4" />
             تسجيل الخروج
-          </button>
+          </button>}
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import type { Hono } from "hono";
 import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import { one } from "../db";
 import { createSession, destroySession, hashPassword, HttpError, rateLimit, requireUser, verifyPassword, type AppEnv } from "../auth";
 import { body, getSetting, logActivity, wordCount, MAX_AUDIO_BYTES } from "../util";
@@ -100,9 +101,20 @@ export function registerLearner(app: Hono<AppEnv>) {
   });
 
   app.get("/api/me", async (c) => {
-    const u = c.get("user");
-    if (!u) return c.json({ user: null, ai: aiAvailable() });
     const db = c.get("db");
+    let u = c.get("user");
+    // وضع العرض: لا تسجيل ولا دخول — يحصل كل زائر تلقائيًا على مساحة خاصة بمتصفحه تحفظ تقدّمه
+    if (!u && process.env.MUBEEN_OPEN_ACCESS === "1") {
+      const id = randomUUID();
+      const email = `guest-${id}@guest.mubeen.local`;
+      await db.query(`insert into users(id,email,name,password_hash,role) values ($1,$2,'زائر',$3,'learner')`, [id, email, await hashPassword(randomUUID())]);
+      await db.query(`insert into profiles(user_id) values ($1)`, [id]);
+      await db.query(`insert into consents(user_id, kind, granted) values ($1,'terms',true)`, [id]);
+      await createSession(c, id);
+      u = { id, email, name: "زائر", role: "admin" };
+      c.set("user", u);
+    }
+    if (!u) return c.json({ user: null, ai: aiAvailable() });
     const profile = await one(db, `select * from profiles where user_id = $1`, [u.id]);
     const consents = await db.query<{ kind: string; granted: boolean }>(
       `select distinct on (kind) kind, granted from consents where user_id = $1 order by kind, created_at desc`, [u.id]);
